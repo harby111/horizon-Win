@@ -37,7 +37,13 @@ After merging the tested changes into `main`, the maintainer can publish from Gi
 
 The workflow listens for the published-release event, builds the facts and Windows 7 x64 binaries from that tag, creates `Horizon-Setup.exe` and `horizon-windows7-x64-release.zip`, then attaches the ZIP and `SHA256SUMS-RELEASE.txt` to the release you published. The release page may appear before the build finishes; the two download assets are added when the workflow completes.
 
-Pushing a `win7-v*` tag from Git remains supported: that path creates the GitHub Release automatically. A manual `workflow_dispatch` run is still for testing and only creates an Actions artifact. Do not reuse a published tag; increment the version for each new release.
+To retry or rebuild an existing release without local Git commands:
+1. Open Actions → Windows 7 release → Run workflow.
+2. Select `main` as the branch.
+3. Enter the existing tag in the `release_tag` field, for example `win7-v0.1.0`.
+4. Run the workflow. It checks out that tag, rebuilds its package, and uploads or replaces the two release assets on the existing GitHub Release.
+
+A manual run without `release_tag` is only a build test and creates an Actions artifact. Do not reuse a published tag for a new version; increment the version for each new release.
 
 ## Build contents and licensing
 
