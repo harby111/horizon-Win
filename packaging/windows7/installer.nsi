@@ -1,6 +1,10 @@
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 
+; NSIS changes its working directory to this script folder.
+; Move to the repository root so dist\ and packaging\ paths resolve correctly.
+!cd "..\.."
+
 Name "Horizon for Windows 7"
 OutFile "dist\Horizon-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Horizon"
