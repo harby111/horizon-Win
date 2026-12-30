@@ -64,8 +64,9 @@ For repair, run `Horizon-Setup.exe` again and select the same installation folde
 </p>
 
 <p align="center">
-  <a href="https://playhorizon.dev/download"><img src="docs/media/readme/download-button.png" alt="Download the Horizon launcher for Windows, macOS and Linux" width="400"></a><br>
-  <sub>You need your own copy of Minecraft: Java Edition. The download button links to the official upstream Horizon site. This fork's separate Windows 7 x64 community package is available from this repository's <a href="https://github.com/harby111/horizon-Win7/releases/latest">Releases</a>. See the <a href="docs/security.md#official-download-sources">upstream official download sources</a> for the official project.</sub>
+  <b>Windows 7 x64 community build</b><br>
+  <a href="https://github.com/harby111/horizon-Win7/releases/latest">Download from this repository's Releases</a><br>
+  <sub>This repository publishes the Windows 7 x64 build only. Other operating-system packages are not provided here.</sub>
 </p>
 
 <p align="center">
@@ -108,10 +109,10 @@ For repair, run `Horizon-Setup.exe` again and select the same installation folde
 - **Beyond vanilla:** terrain up to 1,024 chunks away, HDR, controller support, graphics presets and dynamic lights.
 - **Dedicated server:** Server software for high performance, low memory usage, and near instant startup. See [the server benchmark](docs/performance/server-benchmarks.md).
 
-<h2 align="center">What you need</h2>
+<h2 align="center">What you need for this build</h2>
 
-- **Your own copy of Minecraft: Java Edition.** Horizon ships no Minecraft files. It builds them from the game you bought, so install version 26.4.1 and start it once.
-- **Windows, macOS or Linux:** Windows on x64 or ARM64, macOS 12 or later, Linux on x86-64.
+- **64-bit Windows 7.** This repository's prebuilt package targets Windows 7 x64 only.
+- **Your own copy of Minecraft: Java Edition 26.4.1.** Horizon ships no Minecraft game JARs or assets. Install version 26.4.1 in a compatible launcher and start it once so the launcher downloads the required files.
 
 <h2 align="center">Made by the Horizon Team</h2>
 
