@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - "win7-v*"
+  release:
+    types:
+      - published
   workflow_dispatch:
 
 permissions:
@@ -298,15 +301,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release for version tags
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/win7-v')
+      - name: Publish or attach GitHub Release for version tags
+        if: (github.event_name == 'push' || github.event_name == 'release') && startsWith(github.ref, 'refs/tags/win7-v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = $env:GITHUB_REF_NAME
-          if ($tag -notmatch '^win7-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$') {
+          if ($tag -notmatch '^win7-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?
+) {
             throw "Unexpected Windows 7 release tag: $tag"
           }
           $title = "Horizon for Windows 7 x64 $tag"
@@ -332,5 +336,13 @@ jobs:
             "dist\horizon-windows7-x64-release.zip",
             "dist\SHA256SUMS-RELEASE.txt"
           )
-          & gh release create $tag @assets --repo $env:GITHUB_REPOSITORY --title $title --notes-file $notesPath --verify-tag --latest
-          if ($LASTEXITCODE -ne 0) { throw "GitHub Release publishing failed: $LASTEXITCODE" }
+
+          if ($env:GITHUB_EVENT_NAME -eq 'release') {
+            # The release already exists because the maintainer published it in GitHub's web UI.
+            & gh release upload $tag @assets --repo $env:GITHUB_REPOSITORY --clobber
+          }
+          else {
+            # A pushed tag has no release yet, so create one and attach both assets.
+            & gh release create $tag @assets --repo $env:GITHUB_REPOSITORY --title $title --notes-file $notesPath --verify-tag --latest
+          }
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release asset publishing failed: $LASTEXITCODE" }
