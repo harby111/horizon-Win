@@ -1,18 +1,20 @@
 name: Windows 7 release
 
 on:
-  push:
-    tags:
-      - "win7-v*"
   release:
     types:
       - published
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing release tag to build and upload, e.g. win7-v0.1.0"
+        required: false
+        type: string
 
 permissions:
   contents: read
 concurrency:
-  group: windows7-release-${{ github.ref }}
+  group: windows7-release-${{ inputs.release_tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,6 +25,8 @@ jobs:
     steps:
       - name: Check out this release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Install Java 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -174,6 +178,8 @@ jobs:
     steps:
       - name: Check out this release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Install nightly Rust
         run: rustup toolchain install nightly --profile minimal --component rust-src
@@ -301,47 +307,21 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish or attach GitHub Release for version tags
-        if: (github.event_name == 'push' || github.event_name == 'release') && startsWith(github.ref, 'refs/tags/win7-v')
+      - name: Upload package to the existing GitHub Release
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || github.ref_name }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = $env:GITHUB_REF_NAME
-          if ($tag -notmatch '^win7-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?\z') {
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^win7-v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$') {
             throw "Unexpected Windows 7 release tag: $tag"
           }
-          $title = "Horizon for Windows 7 x64 $tag"
-          $notes = @"
-          Windows 7 x64 community build of Horizon.
-
-          Installation:
-          1. Download horizon-windows7-x64-release.zip and extract it.
-          2. Run Horizon-Setup.exe as your normal Windows user; administrator rights are not required.
-          3. Let setup find your Minecraft Java Edition 26.4.1 folder, or choose the game folder when asked.
-          4. Use the Horizon shortcut created on your Desktop or Start Menu.
-
-          Requirements:
-          - 64-bit Windows 7.
-          - Your own Minecraft Java Edition 26.4.1 installation, started once in a compatible launcher.
-          - This release does not include Minecraft's game JARs, textures, sounds or other Mojang game assets.
-
-          Verify the ZIP with SHA256SUMS-RELEASE.txt. The extracted package also contains SHA256SUMS.txt for its files.
-          "@
-          $notesPath = Join-Path $env:RUNNER_TEMP 'windows7-release-notes.md'
-          $notes | Set-Content -LiteralPath $notesPath -Encoding utf8
           $assets = @(
             "dist\horizon-windows7-x64-release.zip",
             "dist\SHA256SUMS-RELEASE.txt"
           )
-
-          if ($env:GITHUB_EVENT_NAME -eq 'release') {
-            # The release already exists because the maintainer published it in GitHub's web UI.
-            & gh release upload $tag @assets --repo $env:GITHUB_REPOSITORY --clobber
-          }
-          else {
-            # A pushed tag has no release yet, so create one and attach both assets.
-            & gh release create $tag @assets --repo $env:GITHUB_REPOSITORY --title $title --notes-file $notesPath --verify-tag --latest
-          }
-          if ($LASTEXITCODE -ne 0) { throw "GitHub Release asset publishing failed: $LASTEXITCODE" }
+          & gh release upload $tag @assets --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release asset upload failed: $LASTEXITCODE" }
