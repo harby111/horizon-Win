@@ -12,7 +12,7 @@
 [**Download the latest Windows 7 x64 package**](https://github.com/harby111/horizon-Win7/releases/latest)  
 The release asset is `horizon-windows7-x64-release.zip`.
 
-This is an unofficial community build intended for **64-bit Windows 7**. It is separate from the official Horizon downloads linked later in this README.
+This is an unofficial community build intended for **64-bit Windows 7**. The upstream project information below describes the original Horizon project; this repository's prebuilt package is for Windows 7 x64 only.
 
 ### Requirements
 
