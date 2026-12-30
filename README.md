@@ -1,11 +1,53 @@
 > [!WARNING]
-> This repository is not in any way affiliated with Horizon original devs or Microsoft/Mojang.
+> This is an unofficial community fork. It is not affiliated with the original Horizon developers, Mojang or Microsoft.
 >
-> The goal of this fork is to return local account play with **YOUR** minecraft assets without Microsoft profile authentication
+> The goal of this fork is to return local account play with **YOUR** Minecraft assets without Microsoft profile authentication.
 >
-> You can download its builds in [RELEASES](https://github.com/0CYBER/horizon-free/releases/latest) section
+> The Windows 7 x64 package is a community build maintained in this repository, not an official Horizon release. Download it from this repository's [Releases](https://github.com/harby111/horizon-Win7/releases/latest).
 >
-> Lower part of the README is fully original
+> Lower part of this README is based on the original Horizon project.
+
+## Windows 7 x64 community build
+
+[**Download the latest Windows 7 x64 package**](https://github.com/harby111/horizon-Win7/releases/latest)  
+The release asset is `horizon-windows7-x64-release.zip`.
+
+This is an unofficial community build intended for **64-bit Windows 7**. It is separate from the official Horizon downloads linked later in this README.
+
+### Requirements
+
+- 64-bit Windows 7.
+- Your own copy of Minecraft: Java Edition **26.4.1**.
+- Minecraft 26.4.1 must have been started at least once in a compatible launcher, and the launcher must have finished downloading its game files, libraries and assets.
+- You do not need to install Java 25 separately. Java 25 is used by the build pipeline; the prepared data needed by the installer is included in the release package.
+
+The installer does not include Mojang's Minecraft client/server JARs, textures, sounds or other game assets. It uses the files from your own Minecraft installation.
+
+### Installation
+
+1. Open this repository's [latest Releases page](https://github.com/harby111/horizon-Win7/releases/latest).
+2. Download `horizon-windows7-x64-release.zip`.
+3. Extract the ZIP file to a folder of your choice.
+4. Run `Horizon-Setup.exe`. Administrator rights are not required.
+5. The setup checks common locations for your Minecraft game folder, including:
+   - `%APPDATA%\.tlauncher\legacy\Minecraft\game`
+   - `%APPDATA%\.minecraft`
+6. If the game folder is not detected, a folder-selection window appears. Select the **Minecraft game folder itself**. It must contain:
+   - `versions\26.4.1\26.4.1.jar`
+   - `assets\indexes\<asset-index-id>.json`
+   - The `assets` directory with the downloaded asset objects.
+7. Let setup assemble the Horizon resources, prepare sounds and run its resource checks.
+8. When setup finishes, launch Horizon from the Desktop or Start Menu shortcut.
+
+The installer is currently unsigned, so Windows may show an unknown-publisher warning.
+
+### Saves, settings and uninstalling
+
+Your Horizon saves and settings are stored separately in `%APPDATA%\Horizon\game`. Uninstalling Horizon removes the installed program and prepared resources but intentionally keeps this user data.
+
+For repair, run `Horizon-Setup.exe` again and select the same installation folder.
+
+---
 
 <br><br><br><br>
 
@@ -23,7 +65,7 @@
 
 <p align="center">
   <a href="https://playhorizon.dev/download"><img src="docs/media/readme/download-button.png" alt="Download the Horizon launcher for Windows, macOS and Linux" width="400"></a><br>
-  <sub>You need your own copy of Minecraft: Java Edition. Download Horizon only from playhorizon.dev or this repository's <a href="https://github.com/horizon-rust/horizon/releases">Releases</a>. Other sources are not Horizon. See <a href="docs/security.md#official-download-sources">official download sources</a>.</sub>
+  <sub>You need your own copy of Minecraft: Java Edition. The download button links to the official upstream Horizon site. This fork's separate Windows 7 x64 community package is available from this repository's <a href="https://github.com/harby111/horizon-Win7/releases/latest">Releases</a>. See the <a href="docs/security.md#official-download-sources">upstream official download sources</a> for the official project.</sub>
 </p>
 
 <p align="center">
