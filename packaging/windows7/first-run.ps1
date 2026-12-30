@@ -21,7 +21,7 @@ function Show-Error([string]$Message) {
 }
 
 function Find-GameDirectory([string]$Path, [string]$IndexId) {
-    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
+    if ($null -eq $Path -or $Path.Trim().Length -eq 0) { return $false }
     $jar = Join-Path $Path 'versions\26.4.1\26.4.1.jar'
     $index = Join-Path $Path ("assets\indexes\" + $IndexId + '.json')
     return (Test-Path -LiteralPath $jar -PathType Leaf) -and
@@ -48,7 +48,7 @@ try {
         throw 'The bundled Mojang version manifest is not for Minecraft 26.4.1.'
     }
     $indexId = [string]$manifest['assetIndex']['id']
-    if ([string]::IsNullOrWhiteSpace($indexId)) {
+    if ($null -eq $indexId -or $indexId.Trim().Length -eq 0) {
         throw 'The bundled Minecraft manifest does not name an asset index.'
     }
 
