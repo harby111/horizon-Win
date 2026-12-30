@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-# s
 concurrency:
   group: windows7-release-${{ github.ref }}
   cancel-in-progress: false
@@ -261,6 +260,34 @@ jobs:
           }
           $lines | Set-Content -LiteralPath "dist\SHA256SUMS.txt" -Encoding ascii
 
+          $packageFiles = @(
+            "dist\Horizon-Setup.exe",
+            "dist\README-FIRST-RUN.txt",
+            "dist\SHA256SUMS.txt",
+            "dist\horizon-facts-26.4.1.zip",
+            "dist\26.4.1-official.json",
+            "dist\horizon-client.exe",
+            "dist\horizon-prepare.exe",
+            "dist\combase.dll",
+            "dist\research-lock.json"
+          )
+          foreach ($file in $packageFiles) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw "A release package file is missing: $file"
+            }
+          }
+
+          $releaseZip = "dist\horizon-windows7-x64-release.zip"
+          if (Test-Path -LiteralPath $releaseZip) {
+            Remove-Item -LiteralPath $releaseZip -Force
+          }
+          Compress-Archive -LiteralPath $packageFiles -DestinationPath $releaseZip -CompressionLevel Optimal
+          if (-not (Test-Path -LiteralPath $releaseZip -PathType Leaf)) {
+            throw "Release archive was not created: $releaseZip"
+          }
+          $releaseHash = (Get-FileHash -LiteralPath $releaseZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$releaseHash  horizon-windows7-x64-release.zip" | Set-Content -LiteralPath "dist\SHA256SUMS-RELEASE.txt" -Encoding ascii
+
       - name: Upload the tested distribution bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -275,6 +302,8 @@ jobs:
             dist/horizon-prepare.exe
             dist/combase.dll
             dist/research-lock.json
+            dist/horizon-windows7-x64-release.zip
+            dist/SHA256SUMS-RELEASE.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -294,30 +323,23 @@ jobs:
           Windows 7 x64 community build of Horizon.
 
           Installation:
-          1. Download Horizon-Setup.exe.
-          2. Run it as your normal Windows user (administrator rights are not required).
-          3. Let setup find your Minecraft Java Edition 26.4.1 folder, or choose it when asked.
-          4. Use the Horizon shortcut created on your Desktop.
+          1. Download horizon-windows7-x64-release.zip and extract it.
+          2. Run Horizon-Setup.exe as your normal Windows user; administrator rights are not required.
+          3. Let setup find your Minecraft Java Edition 26.4.1 folder, or choose the game folder when asked.
+          4. Use the Horizon shortcut created on your Desktop or Start Menu.
 
           Requirements:
           - 64-bit Windows 7.
           - Your own Minecraft Java Edition 26.4.1 installation, started once in a compatible launcher.
-          - This release contains Horizon's prepared tables, not Minecraft's game JAR, assets or sounds.
+          - This release does not include Minecraft's game JARs, textures, sounds or other Mojang game assets.
 
-          Verify downloaded files with SHA256SUMS.txt.
+          Verify the ZIP with SHA256SUMS-RELEASE.txt. The extracted package also contains SHA256SUMS.txt for its files.
           "@
           $notesPath = Join-Path $env:RUNNER_TEMP 'windows7-release-notes.md'
           $notes | Set-Content -LiteralPath $notesPath -Encoding utf8
           $assets = @(
-            "dist\Horizon-Setup.exe",
-            "dist\README-FIRST-RUN.txt",
-            "dist\SHA256SUMS.txt",
-            "dist\horizon-facts-26.4.1.zip",
-            "dist\26.4.1-official.json",
-            "dist\horizon-client.exe",
-            "dist\horizon-prepare.exe",
-            "dist\combase.dll",
-            "dist\research-lock.json"
+            "dist\horizon-windows7-x64-release.zip",
+            "dist\SHA256SUMS-RELEASE.txt"
           )
           & gh release create $tag @assets --repo $env:GITHUB_REPOSITORY --title $title --notes-file $notesPath --verify-tag --latest
           if ($LASTEXITCODE -ne 0) { throw "GitHub Release publishing failed: $LASTEXITCODE" }
