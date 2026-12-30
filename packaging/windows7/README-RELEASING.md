@@ -26,15 +26,18 @@ The installer does not contain Mojang's client/server JARs, textures, sounds or 
 
 The workflow has separate jobs for pinned facts preparation and the Windows 7 x64 client build. The facts archive is transferred between jobs as a short-lived artifact; its SHA-256 is checked again before the installer is built. The final package ZIP is also created and checksummed during the build.
 
-## Publish a version
+## Publish a version without local Git commands
 
-After merging the tested changes into `main`:
+After merging the tested changes into `main`, the maintainer can publish from GitHub's web interface:
 
-1. Create a tag on the exact `main` commit to publish, for example `win7-v0.1.0`.
-2. Push the tag.
-3. The Windows 7 release workflow builds the facts and Windows 7 binaries, builds `Horizon-Setup.exe`, creates `horizon-windows7-x64-release.zip`, writes `SHA256SUMS-RELEASE.txt`, and attaches both files to the GitHub Release for that tag.
+1. Open the repository's **Releases** page and choose **Draft a new release**.
+2. In **Choose a tag**, enter a new version such as `win7-v0.1.0`, then choose **Create new tag**.
+3. Set **Target** to `main` and enter a release title.
+4. Publish the release. Do not upload package files manually.
 
-A manual `workflow_dispatch` run only creates an Actions artifact; it does not publish a release. Do not reuse a published tag. Increment the version for each new release.
+The workflow listens for the published-release event, builds the facts and Windows 7 x64 binaries from that tag, creates `Horizon-Setup.exe` and `horizon-windows7-x64-release.zip`, then attaches the ZIP and `SHA256SUMS-RELEASE.txt` to the release you published. The release page may appear before the build finishes; the two download assets are added when the workflow completes.
+
+Pushing a `win7-v*` tag from Git remains supported: that path creates the GitHub Release automatically. A manual `workflow_dispatch` run is still for testing and only creates an Actions artifact. Do not reuse a published tag; increment the version for each new release.
 
 ## Build contents and licensing
 
