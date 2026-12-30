@@ -18,13 +18,13 @@ After extracting the ZIP, users will find:
 
 The installer does not contain Mojang's client/server JARs, textures, sounds or other game assets. A player must already have Minecraft Java Edition 26.4.1 installed and started once in a compatible launcher. On first run, setup locates the launcher's `versions\` and `assets\` directories, assembles Horizon's resources from the player's own files, verifies the result, and creates Desktop and Start Menu shortcuts.
 
-## Test a branch build
+## Test a build without publishing
 
-1. Open Actions → Windows 7 release.
-2. Select Run workflow and choose the branch to test.
-3. A manual run builds the package and uploads an Actions artifact named `horizon-windows7-x64-release`. It does not create a GitHub Release.
+1. Open Actions → Windows-7-Build.
+2. Select Run workflow and choose the branch to build.
+3. The workflow builds the Windows 7 x64 package and uploads an Actions artifact named `horizon-windows7-x64-build`, containing the release ZIP and its SHA-256 checksum. It does not create or modify a GitHub Release.
 
-The workflow has separate jobs for pinned facts preparation and the Windows 7 x64 client build. The facts archive is transferred between jobs as a short-lived artifact; its SHA-256 is checked again before the installer is built. The final package ZIP is also created and checksummed during the build.
+The build has separate jobs for pinned facts preparation and the Windows 7 x64 client build. The facts archive is transferred between jobs as a short-lived artifact; its SHA-256 is checked again before the installer is built. The final package ZIP is also created and checksummed during the build.
 
 ## Publish a version without local Git commands
 
